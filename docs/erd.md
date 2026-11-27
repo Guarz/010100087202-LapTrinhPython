@@ -1,10 +1,12 @@
 # ERD – StudyPlanner
 
-Sơ đồ quan hệ thực thể của hệ thống, khớp với `planner/models.py` sau migration `0006_userprofile_calendar_token`.
+Sơ đồ quan hệ thực thể của hệ thống, khớp với `planner/models.py` sau migration `0009_userprofile_theme`.
 
 - `USER` là bảng `auth_user` có sẵn của Django (chỉ liệt kê các cột dùng tới).
 - `SCHEDULE_BLOCK` đóng vai trò thực thể **Event** trong đề bài (lịch bận cố định, phiên học AI gợi ý, sự kiện nhập từ `.ics`).
 - Các trường tính toán (điểm rủi ro trễ hạn, kế hoạch tuần) không lưu trong DB mà được tính từ `TASK`, `SCHEDULE_BLOCK` và `POMODORO_LOG`.
+- Vai trò người dùng dùng cờ có sẵn `is_staff` (Quản trị viên / Sinh viên); `is_active = False` là tài khoản bị khóa.
+- `invite_sequence`, `invite_hash` trên `TASK` và `SCHEDULE_BLOCK` chỉ do `planner/calendar_invites.py` cập nhật (lời mời lịch qua email).
 
 ```mermaid
 erDiagram
@@ -24,7 +26,8 @@ erDiagram
         varchar username UK
         varchar email
         varchar password "hash"
-        bool is_staff
+        bool is_staff "Quản trị viên / Sinh viên"
+        bool is_active "False = tài khoản bị khóa"
         datetime date_joined
     }
 
@@ -34,6 +37,10 @@ erDiagram
         varchar preferred_study_hours "mặc định 19:00-22:00"
         varchar sleep_hours "mặc định 23:00-06:00"
         uuid calendar_token UK "link đăng ký lịch .ics"
+        bool email_verified "mặc định True, đăng ký mới False"
+        varchar pending_email "email mới chờ xác nhận"
+        bool calendar_invites_enabled "gửi lời mời lịch qua email"
+        varchar theme "bộ màu giao diện, mặc định indigo"
     }
 
     COURSE {
@@ -58,6 +65,8 @@ erDiagram
         varchar material_url "nullable"
         varchar material_file "pdf/doc/ppt/txt, <= 10MB"
         datetime reminder_sent_for "nullable, chống gửi nhắc trùng"
+        int invite_sequence "nullable, SEQUENCE lời mời đã gửi"
+        varchar invite_hash "dấu vân tay nội dung đã gửi"
         datetime created_at
     }
 
@@ -80,6 +89,8 @@ erDiagram
         datetime end_time
         bool is_fixed "lịch cố định / nhập .ics"
         varchar status "suggested, confirmed, completed"
+        int invite_sequence "nullable, SEQUENCE lời mời đã gửi"
+        varchar invite_hash "dấu vân tay nội dung đã gửi"
     }
 
     POMODORO_LOG {

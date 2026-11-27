@@ -2,6 +2,8 @@
 
 Ứng dụng web giúp sinh viên tổ chức nhiệm vụ, khóa học và thời gian học. Dự án dùng Django Templates (HTML), CSS và JavaScript ở giao diện; Django xử lý nghiệp vụ và PostgreSQL lưu dữ liệu.
 
+> Giải thích chi tiết mã nguồn theo từng chức năng: xem [GIAI_THICH_CODE.md](GIAI_THICH_CODE.md).
+
 ## Mục lục
 
 - [Đối chiếu yêu cầu đề bài](#đối-chiếu-yêu-cầu-đề-bài-nhóm-4--web-4)
@@ -228,7 +230,8 @@ erDiagram
         varchar username UK
         varchar email
         varchar password "hash"
-        bool is_staff
+        bool is_staff "Quản trị viên / Sinh viên"
+        bool is_active "False = tài khoản bị khóa"
         datetime date_joined
     }
 
@@ -238,6 +241,10 @@ erDiagram
         varchar preferred_study_hours "mặc định 19:00-22:00"
         varchar sleep_hours "mặc định 23:00-06:00"
         uuid calendar_token UK "link đăng ký lịch .ics"
+        bool email_verified "mặc định True, đăng ký mới False"
+        varchar pending_email "email mới chờ xác nhận"
+        bool calendar_invites_enabled "gửi lời mời lịch qua email"
+        varchar theme "bộ màu giao diện, mặc định indigo"
     }
 
     COURSE {
@@ -262,6 +269,8 @@ erDiagram
         varchar material_url "nullable"
         varchar material_file "pdf/doc/ppt/txt, <= 10MB"
         datetime reminder_sent_for "nullable, chống gửi nhắc trùng"
+        int invite_sequence "nullable, SEQUENCE lời mời đã gửi"
+        varchar invite_hash "dấu vân tay nội dung đã gửi"
         datetime created_at
     }
 
@@ -284,6 +293,8 @@ erDiagram
         datetime end_time
         bool is_fixed "lịch cố định / nhập .ics"
         varchar status "suggested, confirmed, completed"
+        int invite_sequence "nullable, SEQUENCE lời mời đã gửi"
+        varchar invite_hash "dấu vân tay nội dung đã gửi"
     }
 
     POMODORO_LOG {
